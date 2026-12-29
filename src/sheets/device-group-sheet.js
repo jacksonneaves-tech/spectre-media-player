@@ -769,10 +769,40 @@ export function renderGroupingSheet() {
 
     return html`
       <div
-        class="entity-options-item group-player-row ${isJustMoved ? "just-moved" : ""} ${
+        class="entity-options-item group-player-row ${
+          this.config?.template === "spectre" ? "spectre-speaker-row" : ""
+        } ${isJustMoved ? "just-moved" : ""} ${
           transient ? "transient-player-row" : ""
         }"
       >
+        ${
+          this.config?.template === "spectre"
+            ? showToggleButton
+              ? html`
+                  <button
+                    class="spectre-speaker-toggle"
+                    ?disabled=${isToggleDisabled}
+                    aria-label="${isGroupActive ? "Remove speaker from group" : "Add speaker to group"}"
+                    aria-pressed=${isGroupActive}
+                    @click=${(e) => {
+                      e.stopPropagation();
+                      if (isToggleDisabled) return;
+                      if (isInsideGroup) {
+                        this._unjoinGroupMember?.(id);
+                      } else {
+                        this._toggleGroup(id);
+                      }
+                    }}
+                    title=${toggleTooltip}
+                  >
+                    <ha-icon
+                      icon=${isGroupActive ? "mdi:check" : "mdi:plus"}
+                    ></ha-icon>
+                  </button>
+                `
+              : html`<span class="spectre-speaker-toggle-placeholder"></span>`
+            : nothing
+        }
         <div
           role="button"
           tabindex=${entityIdx >= 0 ? "0" : "-1"}
@@ -884,6 +914,38 @@ export function renderGroupingSheet() {
           >
         </div>
         ${
+          this.config?.template !== "spectre"
+            ? showToggleButton
+              ? html`
+                  <button
+                    class="group-toggle-btn"
+                    ?disabled=${isToggleDisabled}
+                    @click=${() => {
+                      if (isToggleDisabled) return;
+                      if (isInsideGroup) {
+                        this._unjoinGroupMember?.(id);
+                      } else {
+                        this._toggleGroup(id);
+                      }
+                    }}
+                    title=${toggleTooltip}
+                    style="margin-left:2px; ${transient ? "margin-right:0px;" : ""} ${
+                      isToggleDisabled ? "cursor: not-allowed; opacity: 0.35;" : ""
+                    }"
+                  >
+                    <ha-icon
+                      icon=${isGroupActive ? "mdi:minus-circle-outline" : "mdi:plus-circle-outline"}
+                    ></ha-icon>
+                  </button>
+                `
+              : html`<span
+                  style="margin-left:2px; ${
+                    transient ? "margin-right:0px;" : "margin-right:10px;"
+                  } width:32px;display:inline-block;"
+                ></span>`
+            : nothing
+        }
+        ${
           hasMaTransferService && !isInsideGroup
             ? html`
                 <button
@@ -897,36 +959,7 @@ export function renderGroupingSheet() {
               `
             : nothing
         }
-        ${
-          showToggleButton
-            ? html`
-                <button
-                  class="group-toggle-btn"
-                  ?disabled=${isToggleDisabled}
-                  @click=${() => {
-                    if (isToggleDisabled) return;
-                    if (isInsideGroup) {
-                      this._unjoinGroupMember?.(id);
-                    } else {
-                      this._toggleGroup(id);
-                    }
-                  }}
-                  title=${toggleTooltip}
-                  style="margin-left:2px; ${transient ? "margin-right:0px;" : ""} ${
-                    isToggleDisabled ? "cursor: not-allowed; opacity: 0.35;" : ""
-                  }"
-                >
-                  <ha-icon
-                    icon=${isGroupActive ? "mdi:minus-circle-outline" : "mdi:plus-circle-outline"}
-                  ></ha-icon>
-                </button>
-              `
-            : html`<span
-                style="margin-left:2px; ${
-                  transient ? "margin-right:0px;" : "margin-right:10px;"
-                } width:32px;display:inline-block;"
-              ></span>`
-        }
+
         ${
           transient === "session"
             ? html`

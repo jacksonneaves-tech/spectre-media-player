@@ -497,4 +497,95 @@ export const controlsStyles = css`
   .yamp-card-inner.tiny-mode[data-has-font-color="true"] .tiny-control-btn ha-icon {
     color: var(--yamp-icon-color, var(--primary-text));
   }
+  /* ============================================
+     SPECTRE MEDIA PLAYER - PLAYBACK CONTROLS
+     ============================================ */
+
+  .spectre-player .controls-row.modern {
+    gap: 12px;
+    padding: 16px 20px 12px;
+  }
+
+  .spectre-player .controls-row.modern .controls-left,
+  .spectre-player .controls-row.modern .controls-right {
+    gap: 8px;
+  }
+
+  /* Secondary circular buttons */
+  .spectre-player .modern-button.small {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f5f5f5;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Previous and next buttons */
+  .spectre-player .modern-button.medium {
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Main play/pause button */
+  .spectre-player .modern-button.primary {
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+    border-radius: 50%;
+    background: #f5f5f5;
+    border: none;
+    color: #101312;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  .spectre-player .modern-button.primary ha-icon {
+    --mdc-icon-size: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Secondary button icons */
+  .spectre-player .modern-button.small ha-icon {
+    --mdc-icon-size: 22px;
+    width: 22px;
+    height: 22px;
+  }
+
+  .spectre-player .modern-button.medium ha-icon {
+    --mdc-icon-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Active states */
+  .spectre-player .modern-button.active:not(.primary) {
+    color: #ff9800;
+    background: rgba(255, 152, 0, 0.12);
+    border-color: rgba(255, 152, 0, 0.25);
+  }
+
+  /* Hover and press effects */
+  @media (hover: hover) {
+    .spectre-player .modern-button:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: scale(1.06);
+    }
+
+    .spectre-player .modern-button.primary:hover {
+      background: #ffffff;
+    }
+  }
+
+  .spectre-player .modern-button:active {
+    transform: scale(0.94);
+  }
 `;

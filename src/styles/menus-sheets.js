@@ -746,7 +746,35 @@ export const menusSheetsStyles = css`
       background 0.3s ease,
       box-shadow 0.3s ease;
   }
+    /* Spectre speaker row layout */
+  .spectre-speaker-row {
+    gap: 10px;
+    padding: 12px 10px;
+    align-items: center;
+    border-radius: 12px;
+  }
 
+  .spectre-speaker-row .spectre-speaker-toggle-placeholder {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    margin: 0 4px;
+  }
+
+  .spectre-speaker-row > div[role="button"] {
+    flex: 0 0 105px !important;
+    min-width: 0 !important;
+  }
+
+  .spectre-speaker-row > div[style*="flex:1.8"] {
+    flex: 1 1 auto !important;
+    min-width: 100px !important;
+    margin: 0 !important;
+  }
+
+  .spectre-speaker-row .grouping-vol-slider-container {
+    min-width: 0;
+  }
   .group-player-row.just-moved {
     background: var(--yamp-success-bg-light);
     box-shadow: inset 3px 0 0 var(--yamp-success-color);
@@ -1139,7 +1167,51 @@ export const menusSheetsStyles = css`
       color: var(--custom-accent, var(--primary-color));
     }
   }
+      /* Spectre speaker selection */
+  .spectre-player .spectre-speaker-toggle {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    padding: 0;
+    margin: 0 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.65);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
 
+  .spectre-player .spectre-speaker-toggle[aria-pressed="true"] {
+    background: #ceaf54;
+    border-color: #ceaf54;
+    color: #17201c;
+  }
+
+  .spectre-player .spectre-speaker-toggle ha-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .spectre-player .spectre-speaker-toggle:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) {
+    .spectre-player .spectre-speaker-toggle:not(:disabled):hover {
+      border-color: #ceaf54;
+      background: rgba(206, 175, 84, 0.15);
+    }
+
+    .spectre-player .spectre-speaker-toggle[aria-pressed="true"]:hover {
+      background: #d9bd6a;
+    }
+  }
   /* Group transfer queue button in list view */
   .group-transfer-btn {
     background: none;

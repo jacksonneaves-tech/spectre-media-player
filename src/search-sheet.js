@@ -425,15 +425,34 @@ export async function playAiRadioStation(hass, entityId, stationId) {
   }
 }
 
+
 export function transformMusicAssistantItem(item) {
   if (!item) return null;
+
+  const rawThumbnail =
+    item.local_image_encoded ||
+    getCachedSecureThumbnail(item.media_image) ||
+    getCachedSecureThumbnail(item.image) ||
+    item.media_image ||
+    item.image ||
+    null;
+
+  // Route Music Assistant artwork through the secure Cloudflare hostname.
+  const thumbnail =
+    typeof rawThumbnail === "string"
+      ? rawThumbnail.replace(
+          /^http:\/\/192\.168\.0\.127:8095(?=\/imageproxy\/)/i,
+          "https://music.spectre-ae.com"
+        )
+      : rawThumbnail;
+
   return {
     title: item.name,
     media_content_id: item.uri,
     media_content_type: item.media_type,
     media_class: item.media_type,
     item_id: item.item_id,
-    thumbnail: item.local_image_encoded || getCachedSecureThumbnail(item.image) || item.image,
+    thumbnail,
     ...(item.artists && { artist: item.artists.map((a) => a.name).join(", ") }),
     ...(item.album && { album: item.album.name, album_uri: item.album.uri }),
     is_browsable:
@@ -444,6 +463,7 @@ export function transformMusicAssistantItem(item) {
     is_editable: item.is_editable === true,
   };
 }
+
 
 /**
  * Renders action buttons for a single search result item.
@@ -1325,6 +1345,10 @@ export async function searchMedia(
       const res = await hass.connection.sendMessagePromise(msg);
 
       const response = res?.response;
+      console.log(
+        "SPECTRE DEBUG - Raw Music Assistant search:",
+        response
+      );
       if (response) {
         // Convert grouped results to flat array and transform to expected format
         const flatResults = [];
@@ -1483,7 +1507,9 @@ export async function getFavorites(
     }
     try {
       const res = await hass.connection.sendMessagePromise(message);
+
       const response = res?.response;
+
       const items = response?.items || [];
       return items.map(transformMusicAssistantItem).filter(Boolean);
     } catch (error) {

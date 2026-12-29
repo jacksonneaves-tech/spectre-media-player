@@ -1421,4 +1421,305 @@ export const baseCardStyles = css`
     opacity: 0.28;
     transition: opacity 0.5s;
   }
+  /* Spectre Media Player styling */
+  .spectre-player {
+    background: #101312;
+    color: #f5f5f5;
+  }
+
+  /* Keep the lower player area consistently dark */
+  .spectre-player .card-lower-content-bg {
+    background: #101312 !important;
+    filter: none !important;
+  }
+
+  .spectre-player .card-lower-content {
+    background: #101312;
+  }
+      /* Spectre album artwork */
+    .spectre-player .card-artwork-spacer {
+      padding: 24px 20px 12px;
+      box-sizing: border-box;
+    }
+
+    /* Spectre album artwork */
+  .spectre-player .inset-artwork {
+    width: min(100%, 340px) !important;
+    height: min(100%, 340px) !important;
+    max-width: 340px !important;
+    max-height: 340px !important;
+    object-fit: cover !important;
+    border-radius: 24px !important;
+    clip-path: inset(0 round 24px);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+  }
+    /* Spectre track information */
+  .spectre-player .details {
+    padding: 12px 24px 16px;
+    gap: 6px;
+    margin-top: 4px;
+    min-height: 0;
+  }
+
+  .spectre-player .details .title {
+    color: #f5f5f5;
+    font-size: 1.45em;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    line-height: 1.25;
+  }
+
+  .spectre-player .details .artist {
+    color: #a5aaa7;
+    font-size: 1em;
+    font-weight: 400;
+    letter-spacing: 0.1px;
+  }
+    /* Spectre playback controls */
+  .spectre-player .controls-row {
+    padding: 12px 24px 18px;
+    gap: 22px;
+  }
+
+  .spectre-player .controls-row ha-icon-button {
+    color: #d6dbd8;
+    --mdc-icon-size: 24px;
+  }
+
+  .spectre-player .controls-row ha-icon-button:hover {
+   color: #ceaf54 !important;
+   --mdc-icon-color: #ceaf54;
+  }
+
+  .spectre-player .controls-row ha-icon-button[aria-label="Play"],
+  .spectre-player .controls-row ha-icon-button[aria-label="Pause"] {
+    color: #101312;
+    background: #f5f5f5;
+    border-radius: 50%;
+    width: 58px;
+    height: 58px;
+  }
+
+  .spectre-player .controls-row ha-icon-button[aria-label="Play"] ha-icon,
+  .spectre-player .controls-row ha-icon-button[aria-label="Pause"] ha-icon {
+    --mdc-icon-size: 30px;
+  }
+    /* Spectre - gold playback control accents */
+  .spectre-player .controls-row .modern-button.small.active,
+  .spectre-player .controls-row .button.active {
+    color: #ceaf54 !important;
+    background: rgba(206, 175, 84, 0.14) !important;
+    border-color: rgba(206, 175, 84, 0.65) !important;
+  }
+
+  .spectre-player .controls-row .modern-button.small.active ha-icon,
+  .spectre-player .controls-row .button.active ha-icon {
+    color: #ceaf54 !important;
+  }
+
+  /* Gold hover effect */
+  .spectre-player .controls-row .modern-button:hover,
+  .spectre-player .controls-row .button:hover {
+    color: #ceaf54 !important;
+    border-color: rgba(206, 175, 84, 0.6) !important;
+  }
+
+  .spectre-player .controls-row .modern-button:hover ha-icon,
+  .spectre-player .controls-row .button:hover ha-icon {
+    color: #ceaf54 !important;
+  }
+    .spectre-player .spectre-artwork-frame {
+    padding: 16px !important;
+    overflow: visible !important;
+  }
+
+  .spectre-player .spectre-artwork-frame .inset-artwork {
+    display: block;
+    width: min(100%, 340px) !important;
+    height: auto !important;
+    max-width: 340px !important;
+    max-height: 340px !important;
+    aspect-ratio: 1 / 1;
+    object-fit: contain !important;
+    border-radius: 24px !important;
+    clip-path: inset(0 round 24px);
+    -webkit-clip-path: inset(0 round 24px);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+  }
+  /* Allow idle turntable artwork to extend behind the entire player */
+  .spectre-player[data-spectre-idle-background="true"] .card-lower-content-bg {
+    background: transparent !important;
+  }
+
+  .spectre-player[data-spectre-idle-background="true"] .card-lower-content {
+    background: transparent !important;
+  }
+  /* Spectre speaker control panel */
+  .spectre-player .spectre-speaker-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 12px 16px 8px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 16px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-sizing: border-box;
+  }
+
+  .spectre-player .spectre-speaker-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding: 4px 2px;
+  }
+
+  .spectre-player .spectre-speaker-row + .spectre-speaker-row {
+    border-top: 1px solid rgba(255, 255, 255, 0.065);
+  }
+
+  .spectre-player .spectre-speaker-toggle {
+    display: flex;
+    flex: 0 0 25px;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    border: 1px solid rgba(206, 175, 84, 0.65);
+    border-radius: 50%;
+    background: transparent;
+    color: #ceaf54;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .spectre-player .spectre-speaker-toggle[aria-pressed="true"] {
+    background: #ceaf54;
+    border-color: #ceaf54;
+    color: #101312;
+  }
+
+  .spectre-player .spectre-speaker-toggle ha-icon {
+    --mdc-icon-size: 15px;
+  }
+
+  .spectre-player .spectre-speaker-toggle:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .spectre-player .spectre-speaker-name {
+    flex: 0 0 82px;
+    min-width: 0;
+    overflow: hidden;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: #e7ebe8;
+    font: inherit;
+    font-size: 0.88em;
+    font-weight: 500;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .spectre-player .spectre-speaker-volume {
+    flex: 1;
+    min-width: 40px;
+    height: 4px;
+    margin: 0;
+    accent-color: #ceaf54;
+    cursor: pointer;
+  }
+
+  .spectre-player .spectre-speaker-volume:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .spectre-player .spectre-speaker-percentage {
+    flex: 0 0 34px;
+    color: #a5aaa7;
+    font-size: 0.75em;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .spectre-player .spectre-speaker-stepper {
+    display: flex;
+    flex: 1;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .spectre-player .spectre-speaker-stepper button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+    color: #e7ebe8;
+    cursor: pointer;
+  }
+
+  .spectre-player .spectre-speaker-stepper button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  /* Spectre bottom actions */
+.spectre-player .spectre-bottom-actions {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+
+.spectre-player .spectre-bottom-actions button {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  color: #f5f5f5;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+/* Spectre: hide the legacy bottom entity label */
+.spectre-player .bottom-dynamic-label {
+  display: none !important;
+}
+  /* Spectre album artwork clipping container */
+.spectre-player .spectre-artwork-clip {
+  width: min(100%, 340px);
+  aspect-ratio: 1 / 1;
+  max-height: 340px;
+  overflow: hidden;
+  border-radius: 24px;
+  clip-path: inset(0 round 24px);
+  -webkit-clip-path: inset(0 round 24px);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+  flex: 0 1 auto;
+}
+
+.spectre-player .spectre-artwork-clip .inset-artwork {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+  box-shadow: none !important;
+  object-fit: cover !important;
+}
 `;

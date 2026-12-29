@@ -40,6 +40,27 @@ export const TEMPLATE_CONFIGS = Object.freeze({
     display_timestamps: true,
     details_alignment: "left",
   },
+
+  spectre: {
+    match_theme: true,
+    appearance: "automatic",
+    control_layout: "modern",
+    adaptive_controls: true,
+    adaptive_text: true,
+    adaptive_text_targets: DEFAULT_ADAPTIVE_TEXT_TARGETS,
+    artwork_object_fit: "scaled-contain",
+    extend_artwork: false,
+    blurred_artwork: false,
+    show_chip_row: "in_menu_on_idle",
+    hold_to_pin: true,
+    pin_search_headers: true,
+    progress_bar_height: 16,
+    search_view: "card",
+    search_card_columns: 3,
+    display_timestamps: true,
+    details_alignment: "left",
+  },
+
   crisp_clean: {
     match_theme: true,
     volume_mode: "stepper",

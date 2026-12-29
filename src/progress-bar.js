@@ -46,7 +46,7 @@ export function renderProgressBar({
   customHeight = DEFAULT_PROGRESS_BAR_HEIGHT,
 }) {
   // Use `accent` for color, fallback to default if not set
-  const barColor = accent || "var(--custom-accent, #ff9800)";
+  const barColor = accent || "#ceaf54";
 
   // Determine active height and derived styles
   const activeHeight = collapsed

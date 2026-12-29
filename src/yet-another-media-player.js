@@ -4563,14 +4563,173 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
     };
   }
 
+
+  _renderSpectreSpeakerPanel(chipsHiddenInline) {
+    const masterId = this.currentEntityId;
+    const masterIdx = this.entityIds.indexOf(masterId);
+    const masterGroupId =
+      masterIdx >= 0 ? this._getGroupingEntityId(masterIdx) : masterId;
+    const masterState = masterGroupId
+      ? this.hass?.states?.[masterGroupId]
+      : null;
+    const myGroupKey = this._getGroupKey(masterId);
+
+    return html`
+      <div
+        class="spectre-speaker-panel"
+        style="${chipsHiddenInline ? "visibility:hidden;pointer-events:none;" : ""}"
+      >
+        ${this.entityIds.map((id) => {
+          const idx = this.entityIds.indexOf(id);
+          const name = this.getChipName(id);
+          const groupState = this._getGroupPlayerState(
+            id,
+            masterId,
+            null,
+            masterState,
+            myGroupKey
+          );
+
+          const volumeEntity = this._getVolumeEntity(idx);
+          const actualGroupId = this._getGroupingEntityId(idx);
+          const displayEntity = volumeEntity || actualGroupId || id;
+          const volumeState = this.hass?.states?.[displayEntity];
+
+          const isRemoteVol = displayEntity.startsWith("remote.");
+          const volVal = Number(
+            volumeState?.attributes?.volume_level ?? 0
+          );
+
+          const isUnavailable =
+            !volumeState ||
+            volumeState.state === "unavailable" ||
+            this.hass?.states?.[id]?.state === "unavailable" ||
+            groupState.isBusy;
+
+          const isDisabled =
+            !groupState.isGroupable ||
+            groupState.disabled ||
+            isUnavailable;
+
+          return html`
+            <div class="spectre-speaker-row">
+              <button
+                class="spectre-speaker-toggle"
+                type="button"
+                ?disabled=${isDisabled}
+                aria-label="${groupState.grouped
+                  ? `Remove ${name} from group`
+                  : `Add ${name} to group`}"
+                aria-pressed=${groupState.grouped}
+                title=${groupState.tooltip}
+                @click=${(e) => {
+                  e.stopPropagation();
+                  if (isDisabled) return;
+
+                  if (groupState.grouped) {
+                    this._unjoinGroupMember(id);
+                  } else {
+                    this._toggleGroup(id);
+                  }
+                }}
+              >
+                <ha-icon
+                  icon=${groupState.grouped ? "mdi:check" : "mdi:plus"}
+                ></ha-icon>
+              </button>
+
+              <button
+                class="spectre-speaker-name"
+                type="button"
+                title="Select ${name}"
+                @click=${() => this._onChipClick(idx)}
+              >
+                ${name}
+              </button>
+
+              ${
+                isRemoteVol
+                  ? html`
+                      <div class="spectre-speaker-stepper">
+                        <button
+                          type="button"
+                          ?disabled=${isUnavailable}
+                          @click=${() =>
+                            !isUnavailable &&
+                            this._onGroupVolumeStep(displayEntity, -1)}
+                        >
+                          <ha-icon icon="mdi:minus"></ha-icon>
+                        </button>
+                        <button
+                          type="button"
+                          ?disabled=${isUnavailable}
+                          @click=${() =>
+                            !isUnavailable &&
+                            this._onGroupVolumeStep(displayEntity, 1)}
+                        >
+                          <ha-icon icon="mdi:plus"></ha-icon>
+                        </button>
+                      </div>
+                    `
+                  : html`
+                      <input
+                        class="spectre-speaker-volume"
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.01"
+                        .value=${String(volVal)}
+                        ?disabled=${isUnavailable}
+                        @mousedown=${(e) =>
+                          !isUnavailable &&
+                          this._onVolumeDragStart(e, id)}
+                        @touchstart=${(e) =>
+                          !isUnavailable &&
+                          this._onVolumeDragStart(e, id)}
+                        @input=${(e) =>
+                          !isUnavailable && this._onVolumeInput(e)}
+                        @mouseup=${(e) =>
+                          !isUnavailable && this._onVolumeDragEnd(e)}
+                        @touchend=${(e) =>
+                          !isUnavailable && this._onVolumeDragEnd(e)}
+                        @change=${(e) =>
+                          !isUnavailable &&
+                          this._onGroupVolumeChange(id, displayEntity, e)}
+                      />
+                    `
+              }
+
+              <span class="spectre-speaker-percentage">
+                ${
+                  isUnavailable
+                    ? "--"
+                    : `${Math.round(volVal * 100)}%`
+                }
+              </span>
+            </div>
+          `;
+        })}
+      </div>
+    `;
+  }
+
   _renderInlineChipRow(showChipsInline, chipsHiddenInline) {
     if (!showChipsInline) return nothing;
+
+    if (this.config?.template === "spectre") {
+      return this._renderSpectreSpeakerPanel(chipsHiddenInline);
+    }
+
     return html`
-      <div class="chip-row" style="${chipsHiddenInline ? "visibility: hidden; pointer-events: none;" : ""}">
+      <div
+        class="chip-row"
+        style="${chipsHiddenInline ? "visibility:hidden;pointer-events:none;" : ""}"
+      >
         ${renderChipRow(this._getChipRowProps())}
       </div>
     `;
   }
+
 
   _renderInlineActionRow(rowActions) {
     if (!rowActions || !rowActions.length) return nothing;
@@ -6916,7 +7075,10 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
     const favoriteActive = this._isCurrentTrackFavorited();
     const powerSupported = !currentHiddenControls.power && (this._supportsFeature(stateObj, SUPPORT_TURN_OFF) || this._supportsFeature(stateObj, SUPPORT_TURN_ON));
     const showModernPowerButton = this._controlLayout === "modern" && powerSupported;
-    const showModernFavoriteButton = this._controlLayout === "modern" && showFavoriteButton;
+    const showModernFavoriteButton =
+     this._controlLayout === "modern" &&
+     showFavoriteButton &&
+     this.config?.template !== "spectre";
     const replaceSearchAction = visibleActions.find(({ action, idx }) => localPlacement(action, idx) === "replace_search");
     const replacePowerAction = visibleActions.find(({ action, idx }) => localPlacement(action, idx) === "replace_power");
     const replaceMuteAction = visibleActions.find(({ action, idx }) => localPlacement(action, idx) === "replace_mute");
@@ -6993,7 +7155,7 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
 
     /** @type {import('lit').TemplateResult | typeof nothing} */
     let rightSlotTemplate = nothing;
-    if (replaceFavoriteAction) {
+    if (this.config?.template !== "spectre" && replaceFavoriteAction) {
       rightSlotTemplate = renderCustomBottomAction(replaceFavoriteAction);
     } else if (showModernFavoriteButton) {
       rightSlotTemplate = html`
@@ -7108,6 +7270,7 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
     // (Note: resolved here at the top of render to support show_idle_artwork_when_not_playing detection)
     const playbackEntityId = this._getEntityForPurpose(this._selectedIndex, 'playback_control');
     const playbackStateObj = this.hass?.states?.[playbackEntityId];
+    const isSpectreTemplate = this.config.template === "spectre";
     const isCurrentPlayingForIdle = this._isEntityPlaying(playbackStateObj);
     const forceIdleImage = !!(
       this.config.show_idle_artwork_when_not_playing === true &&
@@ -7120,15 +7283,22 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
       idleImageUrl = this._resolveImageUrlFromInput(normalizedIdleImageInput);
     }
     const dimIdleFrame = !!idleImageUrl;
-    const hideControlsNow = this._idleTimeoutMs === 0 ? false : this._isIdle;
+    const hideControlsNow = isSpectreTemplate
+      ? false
+      : (this._idleTimeoutMs === 0 ? false : this._isIdle);
     const shouldDimIdle = this._idleTimeoutMs === 0 ? false : this._isIdle;
     // Calculate useInsetArtwork early for artworkFullBleed unification
     // Note: collapsed and _alwaysCollapsed will be defined/checked later, so we can't use them here.
     // We'll set useInsetArtwork again later with full collapsed context for rendering.
     const preCalcInsetArtwork = this._artworkObjectFit === "scaled-contain" || this._artworkObjectFit === "scaled-contain-alternate";
     // Extend artwork when configured, when chips are hidden inline (in_menu_on_idle + idle), or when using scaled-contain
-    const artworkFullBleed = this.config.extend_artwork === true || chipsHiddenInline || preCalcInsetArtwork;
-
+   const artworkFullBleed = isSpectreTemplate
+     ? Boolean(idleImageUrl)
+     : (
+       this.config.extend_artwork === true ||
+       chipsHiddenInline ||
+       preCalcInsetArtwork
+      );
     // Use the unified entity resolution system for playback state
     const finalPlaybackStateObj = playbackStateObj;
 
@@ -7191,7 +7361,15 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
 
     // Details
     // When idle_timeout_ms=0, always show title/artist if available, regardless of playing state
-    const shouldShowDetails = this._idleTimeoutMs === 0 ? true : isPlaying;
+    const spectreIsPlayingOrPaused =
+      isSpectreTemplate &&
+      ["playing", "paused"].includes(
+        String(playbackStateObj?.state || "").toLowerCase()
+      );
+
+    const shouldShowDetails = this._idleTimeoutMs === 0
+      ? true
+      : (isSpectreTemplate ? spectreIsPlayingOrPaused : isPlaying);
     // For display-only fields, fall back to the state object that actually provides the title we matched
     const displaySource =
       (effectiveMetaTitle && metadataStateObj?.attributes?.media_title) ? metadataStateObj :
@@ -7283,7 +7461,7 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
     } else {
       collapsed = this._alwaysCollapsed
         ? true
-        : (this._collapseOnIdle ? this._isIdle : false);
+        : (isSpectreTemplate ? false : (this._collapseOnIdle ? this._isIdle : false));
     }
     const collapsedExtraSpace = collapsed && this._alwaysCollapsed && hasCustomCardHeight
       ? customCardHeight - collapsedBaselineHeight
@@ -7355,35 +7533,52 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
     const shouldHideVolumeControls = hideControlsNow || this._showEntityOptions || isCompactVolume;
 
 
-    // Use null if idle or no artwork available
+    // Spectre artwork selection
+    // Keep album artwork while playing or paused.
+    // Show the configured idle image when stopped or no media is loaded.
+    const spectrePlaybackState = String(playbackStateObj?.state || "").toLowerCase();
+    const spectreHasActiveMedia = ["playing", "paused"].includes(spectrePlaybackState);
+
+    const keepSpectreTrackArtwork =
+      isSpectreTemplate &&
+      spectreHasActiveMedia &&
+      Boolean(persistentArt?.url);
+
     let artworkUrl = null;
     let artworkSizePercentage = null;
     let artworkObjectFit = this._artworkObjectFit;
     let artworkObjectPosition = undefined;
-    if (!this._isIdle && !forceIdleImage) {
-      // Use the unified entity resolution system for artwork
-      const artwork = selectedArt;
+
+    if (isSpectreTemplate ? keepSpectreTrackArtwork : (!this._isIdle && !forceIdleImage)) {
+      const artwork = isSpectreTemplate ? persistentArt : selectedArt;
+
       artworkUrl = artwork?.url || null;
       artworkSizePercentage = artwork?.sizePercentage;
+
       if (artwork?.objectFit) {
         artworkObjectFit = artwork.objectFit;
       }
+
       if (artwork?.objectPosition) {
         artworkObjectPosition = artwork.objectPosition;
       }
-
     } else {
-      // Even if idle, we apply layout properties from selectedArt, 
-      // because _getArtworkUrl correctly finds idle_image overrides for us.
-      if (selectedArt?.url) {
+      if (isSpectreTemplate && !spectreHasActiveMedia) {
+        idleImageUrl = normalizedIdleImageInput
+          ? this._resolveImageUrlFromInput(normalizedIdleImageInput)
+          : null;
+      } else if (selectedArt?.url) {
         idleImageUrl = selectedArt.url;
       }
+
       if (selectedArt?.objectFit) {
         artworkObjectFit = selectedArt.objectFit;
       }
+
       if (selectedArt?.objectPosition) {
         artworkObjectPosition = selectedArt.objectPosition;
       }
+
       if (selectedArt?.sizePercentage !== undefined) {
         artworkSizePercentage = selectedArt.sizePercentage;
       }
@@ -7418,32 +7613,44 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
       (useInsetArtwork && artworkUrl) ||
       (!useInsetArtwork && !artworkUrl && !idleImageUrl);
     // Add top padding to artwork spacer when scaled-contain and chips are not shown inline
-    const needsArtworkTopPadding = (activeArtworkFit === "scaled-contain" || isAlternateFit) &&
+    const needsArtworkTopPadding =
+      this.config?.template !== "spectre" &&
+      (activeArtworkFit === "scaled-contain" || isAlternateFit) &&
       (showChipRow === "in_menu" || (hasSingleEntity && showChipRow !== "always"));
     const fitBehavior = this._getBackgroundSizeForFit(activeArtworkFit);
-    let backgroundSize = fitBehavior;
 
-    if (artworkSizePercentage) {
+    // Spectre idle artwork always fills the complete artwork area.
+    let backgroundSize =
+      this.config.template === "spectre" && idleImageUrl
+        ? "cover"
+        : fitBehavior;
+
+    // Preserve normal artwork sizing, but never override Spectre idle sizing.
+    if (artworkSizePercentage && !(this.config.template === "spectre" && idleImageUrl)) {
       backgroundSize = `${artworkSizePercentage}%`;
     }
 
-    const backgroundImageValue = (activeArtworkFit === "no_artwork")
-      ? "none"
-      : (idleImageUrl || isAlternateFit)
-        ? (idleImageUrl ? `url('${idleImageUrl}')` : "none")
-        : artworkUrl
-          ? `url('${artworkUrl}')`
-          : "none";
+    const backgroundImageValue =
+      this.config.template === "spectre" && idleImageUrl
+        ? `url('${idleImageUrl}')`
+        : activeArtworkFit === "no_artwork"
+          ? "none"
+          : isAlternateFit
+            ? "none"
+            : artworkUrl
+              ? `url('${artworkUrl}')`
+              : "none";
+
     const hasBackgroundImage = backgroundImageValue !== "none";
     const backgroundFilter = (artworkUrl && (this.config.blurred_artwork === true || (this.config.blurred_artwork !== false && (collapsed || (useInsetArtwork && activeArtworkFit === "scaled-contain")))))
       ? "blur(18px) brightness(0.7) saturate(1.15)"
       : "none";
-    let artworkPos = (typeof artworkObjectPosition !== 'undefined' ? artworkObjectPosition : null) || this.config.artwork_position || "top center";
-    if (artworkFullBleed) {
-      // Offset artwork away from edges to account for the chip row / controls that overlay the artwork
-      if (artworkPos === "top center" || artworkPos === "center top") artworkPos = "center 50px";
-      else if (artworkPos === "bottom center" || artworkPos === "center bottom") artworkPos = "center calc(100% - 50px)";
-    }
+    let artworkPos =
+      idleImageUrl && this.config.template === "spectre"
+        ? "center center"
+        : (typeof artworkObjectPosition !== "undefined" ? artworkObjectPosition : null) ||
+          this.config.artwork_position ||
+          "top center";
 
     const sharedBackgroundStyle = [
       `background-image: ${backgroundImageValue}`,
@@ -7547,6 +7754,7 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
             data-has-font-color="${String(hasFontColor)}"
             data-artwork-fit="${activeArtworkFit}"
             data-has-background-image="${String(hasCardBg)}"
+            data-spectre-idle-background="${String(isSpectreTemplate && Boolean(idleImageUrl))}"
             data-lyrics-active="${String(this._lyricsActive === true)}"
             data-options-active="${String(this._showEntityOptions === true)}"
             style=${[
@@ -7558,6 +7766,7 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
             ].filter(Boolean).join('; ') || nothing}
             class=${classMap({
       "yamp-card-inner": true,
+      "spectre-player": this.config.template === "spectre",
       "compact-collapsed": isCompact && collapsed,
       "dim-idle": shouldDimIdle,
       "no-chip-dim": this.config.dim_chips_on_idle === false,
@@ -7701,15 +7910,20 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
                     ].filter(Boolean).join('; ')}"
                   >
                     ${useInsetArtwork && artworkUrl ? html`
-                      <div style="position: absolute; ${needsArtworkTopPadding ? 'top: 20px; right: 0; bottom: 0; left: 0;' : 'inset: 0;'} display: flex; align-items: center; justify-content: center; pointer-events: none; box-sizing: border-box; padding: 0 5px;">
-                        <img 
-                          class="inset-artwork"
-                          src="${artworkUrl}" 
-                          style="max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none;" 
-                          onload="this.style.display='block'"
-                          onerror="this.style.display='none'"
-                        />
-                      </div>
+                      <div
+                        class="spectre-artwork-frame"
+                        style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; box-sizing: border-box; padding: 16px;"
+                      >
+                        <div class="spectre-artwork-clip">
+                         <img
+                           class="inset-artwork"
+                           src="${artworkUrl}"
+                           style="width: 100%; height: 100%; object-fit: cover; display: block;"
+                           onload="this.style.display='block'"
+                           onerror="this.style.display='none'"
+                         />
+                       </div>
+                     </div>
                     ` : nothing}
                   </div>
                 ` : nothing}
@@ -7879,7 +8093,7 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
                   </div>
                 ` : nothing}
                 ${(!collapsed && !this._alternateProgressBar)
-        ? (isPlaying && duration
+        ? ((isPlaying || spectreIsPlayingOrPaused) && duration
           ? renderProgressBar({
             progress,
             seekEnabled: true,
@@ -7905,7 +8119,7 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
         : nothing
       }
                 ${(collapsed || this._alternateProgressBar)
-        ? (isPlaying && duration
+        ? ((isPlaying || spectreIsPlayingOrPaused) && duration
           ? renderProgressBar({
             progress,
             collapsed: true,
@@ -7931,7 +8145,7 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
         repeatActive,
         onControlClick: (action) => this._onControlClick(action),
         supportsFeature: (state, feature) => this._supportsFeature(state, feature),
-        showFavorite: showFavoriteButton,
+        showFavorite: isSpectreTemplate ? false : showFavoriteButton,
         favoriteActive,
         hiddenControls: currentHiddenControls,
         adaptiveControls: this._adaptiveControls,
@@ -7940,7 +8154,9 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
         lockScreenState: this._isMediaSessionEnabled ? this._mediaSessionManager?.lockScreenState : null,
       })}
                 </div>
-                ${renderVolumeRow({
+                ${this.config?.template === "spectre"
+                  ? nothing
+                  : renderVolumeRow({
         isRemoteVolumeEntity,
         showSlider,
         vol: this._volumeHoldController?.active ? this._volumeHoldController.value : vol,
@@ -7970,13 +8186,26 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
           </div>
         ` : nothing,
       })}
-            ${(volumeRowWillCollapse && !this._showEntityOptions) ? html`
-              <div class="more-info-menu volume-collapsed">
-                <button class="volume-icon-btn more-info-btn" @click=${async () => await this._openEntityOptions()}>
-                  <ha-icon class="more-info-icon" style="${menuIconStyle}" .icon=${"mdi:menu"}></ha-icon>
-                </button>
-              </div>
-            ` : nothing}
+      ${this.config?.template === "spectre" && !this._showEntityOptions
+        ? html`
+            <div class="spectre-bottom-actions">
+              <button
+                class="volume-icon-btn favorite-volume-btn"
+                @click=${() => this._openQuickSearchOverlay("recently-played")}
+                title="${localize("common.search")}"
+              >
+                <ha-icon .icon=${"mdi:magnify"}></ha-icon>
+              </button>
+              <button
+                class="volume-icon-btn more-info-btn"
+                @click=${async () => await this._openEntityOptions()}
+                title="${localize("common.menu")}"
+              >
+                <ha-icon class="more-info-icon" style="${menuIconStyle}" .icon=${"mdi:menu"}></ha-icon>
+              </button>
+            </div>
+          `
+        : nothing}
             ${this._renderBottomDynamicLabel({
               showChipsInMenu,
               activeChipName,
@@ -8209,8 +8438,10 @@ export class YetAnotherMediaPlayerCard extends QueueDragMixin(LitElement) {
 
     const isActuallyPlaying = this._isCurrentEntityPlaying();
 
+    const isSpectreTemplate = config.template === "spectre";
+
     const collapsed = this._alwaysCollapsed ||
-      (this._isIdle && config.collapse_on_idle === true && !isActuallyPlaying);
+      (!isSpectreTemplate && this._isIdle && config.collapse_on_idle === true && !isActuallyPlaying);
 
     return { playbackStateObj, collapsed, forceIdleImage };
   }

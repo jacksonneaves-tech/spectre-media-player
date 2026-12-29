@@ -89,6 +89,7 @@ describe("config-schema", () => {
       const presets = [
         "custom",
         "large_modern",
+        "spectre",
         "crisp_clean",
         "minimal_mini",
         "normal_mini",
@@ -105,6 +106,8 @@ describe("config-schema", () => {
       // Verify specific preset traits
       assert.deepEqual(TEMPLATE_CONFIGS.custom, {});
       assert.equal(TEMPLATE_CONFIGS.large_modern.control_layout, "modern");
+      assert.equal(TEMPLATE_CONFIGS.spectre.control_layout, "modern");
+      assert.equal(TEMPLATE_CONFIGS.spectre.progress_bar_height, 16);
       assert.equal(TEMPLATE_CONFIGS.crisp_clean.volume_mode, "stepper");
       assert.equal(TEMPLATE_CONFIGS.minimal_mini.always_collapsed, "mini");
       assert.equal(TEMPLATE_CONFIGS.normal_mini.always_collapsed, "mini");
@@ -125,6 +128,10 @@ describe("config-schema", () => {
         "action_chips",
         "lyrics",
       ]);
+      assert.deepEqual(
+        TEMPLATE_CONFIGS.spectre.adaptive_text_targets,
+        TEMPLATE_CONFIGS.large_modern.adaptive_text_targets
+      );
       assert.deepEqual(TEMPLATE_CONFIGS.huge_yamp.adaptive_text_targets, [
         "details",
         "menu",
